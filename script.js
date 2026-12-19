@@ -46,7 +46,14 @@ description: "Discover beautiful viewpoints and peaceful mountain scenery."
 
 // Select destination container
 const container = document.getElementById("destination-container");
+// Generate correct image paths
+function getImagePath(folder, imageNumber = 1) {
+    const filename = folder === "ganpatipule"
+        ? `${folder}(${imageNumber}).jpg`
+        : `${folder} (${imageNumber}).jpg`;
 
+    return `images/${folder}/${filename}`;
+}
 // Generate destination cards
 destinations.forEach(destination => {
 
@@ -57,7 +64,7 @@ card.className = "destination-card";
 card.innerHTML = `
     <div class="destination-image">
         <img 
-            src="images/${destination.folder}/${destination.folder} (1).jpg"
+            src="${getImagePath(destination.folder)}"
             alt="${destination.name}"
             loading="lazy"
         >
@@ -106,7 +113,7 @@ function showImage() {
 
     setTimeout(() => {
 
-        galleryImage.src = `images/${folder}/${folder} (${imageNumber}).jpg`;
+        galleryImage.src = getImagePath(folder, imageNumber);
 
         imageCounter.textContent = `${imageNumber} / 5`;
 
@@ -244,10 +251,10 @@ function displayDestinations() {
         card.innerHTML = `
             <div class="destination-image">
                 <img
-                    src="images/${destination.folder}/${destination.folder} (1).jpg"
-                    alt="${destination.name}"
-                    loading="lazy"
-                >
+    src="${getImagePath(destination.folder)}"
+    alt="${destination.name}"
+    loading="lazy"
+>
             </div>
 
             <div class="destination-info">
