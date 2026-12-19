@@ -48,11 +48,7 @@ description: "Discover beautiful viewpoints and peaceful mountain scenery."
 const container = document.getElementById("destination-container");
 // Generate correct image paths
 function getImagePath(folder, imageNumber = 1) {
-    const filename = folder === "ganpatipule"
-        ? `${folder}(${imageNumber}).jpg`
-        : `${folder} (${imageNumber}).jpg`;
-
-    return `images/${folder}/${filename}`;
+    return `images/${folder}/${folder} (${imageNumber}).jpg`;
 }
 // Generate destination cards
 destinations.forEach(destination => {
