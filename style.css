@@ -1,0 +1,1612 @@
+/* ==========================================================================
+   MahaTrail — Stylesheet
+   Tourism & Local Heritage | Maharashtra, India
+
+   TABLE OF CONTENTS
+   01. Design tokens (CSS variables)
+   02. Reset & base
+   03. Layout helpers
+   04. Navigation
+   05. Hero
+   06. Section headings (shared)
+   07. Popular destinations + destination cards
+   08. Categories
+   09. About
+   10. Footer
+   11. Scroll-reveal (progressive enhancement)
+   12. Responsive breakpoints
+   13. Reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01. DESIGN TOKENS
+   ========================================================================== */
+:root {
+  /* --- Colour palette (from brief) --- */
+  --forest:        #12372A;  /* primary */
+  --green:         #1B4332;  /* secondary */
+  --deep:          #0B2118;  /* deepest green: nav, footer, overlays */
+  --gold:          #D6A84F;  /* accent */
+  --gold-hover:    #E4BC6C;  /* lighter gold for hover on dark */
+  --bg:            #F8F7F2;  /* warm page background */
+  --white:         #FFFFFF;
+  --text:          #202820;  /* primary text */
+  --text-muted:    #5F665F;  /* secondary text. Darker than the brief's #777777
+                                so small text passes WCAG AA (4.5:1) on --bg */
+  --border:        #E5E7E0;
+
+  /* --- Typography --- */
+  --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Fluid type scale */
+  --fs-body:  clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --fs-lead:  clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --fs-h1:    clamp(2.5rem, 1.6rem + 4.5vw, 5.25rem);
+  --fs-h2:    clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --fs-h3:    clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --fs-small: 0.875rem;
+
+  /* --- Spacing (fluid) --- */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: clamp(1.25rem, 1rem + 1.2vw, 2rem);
+  --space-lg: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  --section-y: clamp(4rem, 3rem + 5vw, 7.5rem);  /* vertical section padding */
+  --gutter:    clamp(1.25rem, 0.8rem + 2.5vw, 3rem); /* page side padding */
+
+  /* --- Layout --- */
+  --container: 76rem;     /* max content width */
+  --measure:   42rem;     /* comfortable reading width */
+  --nav-h:     4.5rem;    /* nav height. Overridden on small screens */
+
+  /* --- Shape, depth, motion --- */
+  --radius:      0.5rem;  /* one restrained radius, not pill-everything */
+  --shadow-sm:   0 1px 2px rgba(11, 33, 24, 0.06);
+  --shadow-md:   0 12px 28px -12px rgba(11, 33, 24, 0.22);
+  --ease:        cubic-bezier(0.22, 0.61, 0.36, 1);
+  --t-fast:      180ms;
+  --t-med:       320ms;
+
+  /* --- Hero image ---
+     Put your own photo at images/hero.jpg (see notes). The gradient below it
+     is a safe fallback so the hero still looks intentional if the file
+     is missing. */
+ --hero-image: linear-gradient(135deg, #12372A, #0B2118);
+}
+
+
+/* ==========================================================================
+   02. RESET & BASE
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-h);   /* anchor links clear the sticky nav */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+  overflow-x: hidden;                 /* safety net against horizontal scroll */
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Visible keyboard focus everywhere. Gold ring works on dark and light. */
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+
+/* ==========================================================================
+   03. LAYOUT HELPERS
+   Sections span full width for backgrounds; content is centred using
+   padding-inline so no extra wrapper elements are needed in the HTML.
+   ========================================================================== */
+.destinations,
+.categories,
+.about {
+  --pad-x: max(var(--gutter), calc((100% - var(--container)) / 2));
+  padding: var(--section-y) var(--pad-x);
+}
+
+
+/* ==========================================================================
+   04. NAVIGATION
+   ========================================================================== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11, 33, 24, 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(214, 168, 79, 0.28);  /* separates nav from hero */
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: var(--nav-h);
+  max-width: calc(var(--container) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.logo {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  margin-inline: auto;                 /* centres links between logo and button */
+}
+
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  transition: color var(--t-fast) var(--ease);
+}
+
+/* Gold underline grows from the left on hover/focus */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.15rem;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-med) var(--ease);
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: var(--white);
+}
+
+.nav-links a:hover::after,
+.nav-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.nav-btn {
+  display: inline-block;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--deep);
+  background: var(--gold);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease),
+              transform var(--t-fast) var(--ease);
+}
+
+.nav-btn:hover,
+.nav-btn:focus-visible {
+  background: var(--gold-hover);
+  transform: translateY(-1px);
+}
+
+.nav-btn:active {
+  transform: translateY(0);
+}
+
+
+/* ==========================================================================
+   05. HERO — the one bold moment on the page
+   Layered background: dark gradient (readability) over the photo, over a
+   solid green fallback. Text sits bottom-left, editorial style, rather than
+   dead-centre.
+   ========================================================================== */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(100svh - var(--nav-h));
+  min-height: max(32rem, calc(100svh - var(--nav-h)));
+  padding: var(--section-y) max(var(--gutter), calc((100% - var(--container)) / 2));
+  color: var(--white);
+  background-color: var(--deep);
+  background-image:
+    linear-gradient(to top, rgba(11, 33, 24, 0.88) 0%, rgba(11, 33, 24, 0.45) 45%, rgba(11, 33, 24, 0.25) 100%),
+    var(--hero-image);
+  background-size: cover;
+  background-position: center 40%;
+  background-repeat: no-repeat;
+}
+
+.hero-content {
+  max-width: 44rem;
+}
+
+.subtitle {
+  margin-bottom: var(--space-sm);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.hero h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+/* Highlighted word: italic serif in gold, which looks like a deliberate
+   editorial flourish rather than a colour swap. */
+.hero h1 span {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold);
+}
+
+.hero-description {
+  max-width: 34rem;
+  margin-top: var(--space-md);
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hero-btn {
+  display: inline-block;
+  margin-top: var(--space-lg);
+  padding: 0.95rem 2rem;
+  font-weight: 600;
+  color: var(--deep);
+  background: var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+  transition: background-color var(--t-fast) var(--ease),
+              transform var(--t-med) var(--ease),
+              box-shadow var(--t-med) var(--ease);
+}
+
+.hero-btn:hover,
+.hero-btn:focus-visible {
+  background: var(--gold-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px -12px rgba(0, 0, 0, 0.6);
+}
+
+.hero-btn:active {
+  transform: translateY(0);
+}
+
+/* Entrance: one staggered fade-up on load only (not looped, not on scroll) */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-content > * {
+  animation: rise 700ms var(--ease) both;
+}
+.hero-content > :nth-child(2) { animation-delay: 100ms; }
+.hero-content > :nth-child(3) { animation-delay: 200ms; }
+.hero-content > :nth-child(4) { animation-delay: 300ms; }
+
+
+/* ==========================================================================
+   06. SECTION HEADINGS (shared)
+   Direct-child selectors keep specificity low and avoid affecting the
+   destination cards' own headings and paragraphs.
+   ========================================================================== */
+.destinations > h2,
+.categories > h2,
+.about > h2 {
+  font-size: var(--fs-h2);
+  color: var(--forest);
+}
+
+.destinations > p {
+  max-width: var(--measure);
+  margin-top: var(--space-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-lead);
+}
+
+
+/* ==========================================================================
+   07. POPULAR DESTINATIONS
+   The container is filled by js/script.js. Style hooks below assume the
+   card markup documented in the notes (class names are listed there).
+   ========================================================================== */
+.destination-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.destination-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--t-med) var(--ease),
+              box-shadow var(--t-med) var(--ease);
+}
+
+/* Fixed aspect ratio keeps every card identical and prevents layout shift */
+.destination-card img,
+.destination-image img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  object-position: center;
+  background: var(--border);           /* placeholder while the image loads */
+  transition: transform 600ms var(--ease);
+}
+
+.destination-image {
+  overflow: hidden;                    /* clips the zoom */
+}
+
+/* If the img is a direct child of the card, clip the zoom via the card */
+.destination-card > img {
+  border-bottom: 1px solid var(--border);
+}
+
+.destination-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: var(--space-md);
+}
+
+.destination-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--green);
+}
+
+.destination-card h3 {
+  font-size: var(--fs-h3);
+  color: var(--forest);
+}
+
+.destination-card p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* Hover effects only where a real hover exists (avoids sticky hover on touch) */
+@media (hover: hover) {
+  .destination-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .destination-card:hover img {
+    transform: scale(1.06);
+  }
+}
+
+/* Keyboard users get the same lift when a link inside the card is focused */
+.destination-card:focus-within {
+  box-shadow: var(--shadow-md);
+}
+
+
+/* ==========================================================================
+   08. CATEGORIES
+   Contrast with the light destinations section via a deep-green band.
+   ========================================================================== */
+.categories {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.categories > h2 {
+  color: var(--white);
+}
+
+.category-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+.category-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 6.5rem;
+  padding: var(--space-sm) 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.4;
+  text-wrap: balance;
+  color: var(--white);
+  background: var(--green);
+  border: 1px solid rgba(214, 168, 79, 0.22);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform var(--t-med) var(--ease),
+              background-color var(--t-med) var(--ease),
+              border-color var(--t-med) var(--ease);
+}
+
+.category-card:hover {
+  background: var(--deep);
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+
+/* ==========================================================================
+   09. ABOUT
+   Left-aligned, narrow measure for comfortable reading on a light, distinct
+   background with a gold rule as a quiet structural marker.
+   ========================================================================== */
+.about {
+  background: var(--white);
+  border-top: 1px solid var(--border);
+}
+
+.about > h2 {
+  max-width: 24ch;
+  padding-top: var(--space-md);
+  border-top: 3px solid var(--gold);
+  width: fit-content;
+}
+
+.about > p {
+  max-width: var(--measure);
+  margin-top: var(--space-md);
+  font-size: var(--fs-lead);
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+
+/* ==========================================================================
+   10. FOOTER
+   ========================================================================== */
+footer {
+  padding: var(--space-lg) max(var(--gutter), calc((100% - var(--container)) / 2));
+  text-align: center;
+  color: rgba(255, 255, 255, 0.72);
+  background: var(--deep);
+}
+
+footer h2 {
+  font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  color: var(--white);
+}
+
+footer p:nth-of-type(1) {
+  margin-top: 0.5rem;
+  font-family: var(--font-heading);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  color: var(--gold);
+}
+
+footer p:nth-of-type(2) {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  font-size: var(--fs-small);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+
+/* ==========================================================================
+   11. SCROLL-REVEAL (progressive enhancement)
+   Uses CSS scroll-driven animations where supported (Chrome/Edge/Safari 26+).
+   Browsers without support simply show content normally. Nothing is hidden
+   by default, so there is no risk of invisible content.
+   ========================================================================== */
+@supports (animation-timeline: view()) {
+  .destination-card,
+  .about > p {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+
+/* ==========================================================================
+   12. RESPONSIVE BREAKPOINTS
+   Base styles are mobile-friendly through fluid units. Breakpoints handle
+   structural changes only. Targets: 320 / 375 / 425 / 768 / 1024 / 1440.
+   ========================================================================== */
+
+/* Tablet and below: nav links drop to their own scrollable row. No
+   hamburger needed, so no JavaScript or HTML changes. */
+@media (max-width: 48rem) {                     /* 768px */
+  :root {
+    --nav-h: 6.75rem;                           /* two-row nav height */
+  }
+
+  .navbar {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 0.6rem 0;
+  }
+
+  .logo    { order: 1; }
+  .nav-btn { order: 2; padding: 0.5rem 1.1rem; font-size: 0.9rem; }
+
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    gap: 1.5rem;
+    margin-inline: 0;
+    overflow-x: auto;                           /* scroll if links don't fit at 320px */
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-links a {
+    padding-block: 0.75rem;                     /* ≥44px touch target */
+  }
+
+  .hero {
+    background-position: 60% center;            /* keeps mountain subject in frame */
+  }
+}
+
+@media (max-width: 30rem) {                     /* 480px */
+  .hero-btn {
+    display: block;
+    text-align: center;
+  }
+
+  /* Two category tiles per row on phones */
+  .category-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .category-card {
+    min-height: 5.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 120rem) {                    /* 1920px+ */
+  :root {
+    --container: 84rem;
+  }
+}
+
+
+/* ==========================================================================
+   13. REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;             /* justified !important: user preference
+                                               must override every component */
+    transition-duration: 0.01ms !important;
+  }
+
+  .destination-card:hover,
+  .destination-card:hover img,
+  .category-card:hover,
+  .hero-btn:hover,
+  .nav-btn:hover {
+    transform: none;
+  }
+}
+/* Destination Gallery Modal */
+
+.gallery-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(11, 33, 24, 0.88);
+}
+
+.gallery-modal.active {
+    display: flex;
+}
+
+.gallery-content {
+    position: relative;
+    width: min(100%, 55rem);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+    background: var(--bg);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.gallery-content h2 {
+    color: var(--forest);
+    margin-bottom: 1rem;
+}
+
+.gallery-content > img {
+    width: 100%;
+    max-height: 60vh;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: var(--deep);
+    margin-inline: auto;
+    transition: opacity 0.3s ease;
+}
+
+.close-gallery {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    border: 0;
+    background: transparent;
+    font-size: 2rem;
+    cursor: pointer;
+    color: var(--forest);
+}
+
+.gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.gallery-controls button,
+.gallery-btn {
+    border: 0;
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+    background: var(--gold);
+    color: var(--deep);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gallery-btn {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+}
+
+.gallery-controls button:hover,
+.gallery-btn:hover {
+    background: var(--gold-hover);
+}
+
+@media (max-width: 30rem) {
+    .gallery-content {
+        padding: 2.5rem 1rem 1rem;
+    }
+
+    .gallery-controls {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+}
+/* =================================
+PREMIUM DESTINATION CARDS
+================================= */
+
+.destination-container {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 2rem;
+margin-top: 2.5rem;
+}
+
+/* Destination Card */
+
+.destination-card {
+position: relative;
+overflow: hidden;
+background: #ffffff;
+border: 1px solid rgba(214, 168, 79, 0.15);
+border-radius: 16px;
+box-shadow: 0 5px 20px rgba(11, 33, 24, 0.08);
+transition: transform 0.35s ease,
+box-shadow 0.35s ease,
+border-color 0.35s ease;
+}
+
+/* Card Hover */
+
+.destination-card:hover {
+transform: translateY(-10px);
+border-color: var(--gold);
+box-shadow: 0 18px 35px rgba(11, 33, 24, 0.16);
+}
+
+/* Destination Image */
+
+.destination-image {
+width: 100%;
+height: 230px;
+overflow: hidden;
+}
+
+.destination-image img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+transition: transform 0.6s ease;
+}
+
+/* Image Zoom Effect */
+
+.destination-card:hover .destination-image img {
+transform: scale(1.08);
+}
+
+/* Destination Information */
+
+.destination-info {
+padding: 1.5rem;
+}
+
+.destination-info h3 {
+color: var(--forest);
+font-family: 'Playfair Display', serif;
+font-size: 1.4rem;
+margin: 0.8rem 0;
+}
+
+.destination-info p {
+color: #666;
+line-height: 1.7;
+font-size: 0.95rem;
+}
+
+/* Destination Tag */
+
+.destination-tag {
+display: inline-block;
+background: rgba(214, 168, 79, 0.15);
+color: var(--forest);
+padding: 0.4rem 0.8rem;
+border-radius: 30px;
+font-size: 0.75rem;
+font-weight: 700;
+letter-spacing: 0.5px;
+}
+
+/* Explore Gallery Button */
+
+.gallery-btn {
+display: inline-block;
+margin-top: 1rem;
+padding: 0.75rem 1.2rem;
+background: var(--forest);
+color: #ffffff;
+border: 1px solid var(--forest);
+border-radius: 8px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+
+.gallery-btn:hover {
+background: var(--gold);
+color: var(--deep);
+border-color: var(--gold);
+transform: translateY(-3px);
+}
+
+/* Responsive Layout */
+
+@media (max-width: 900px) {
+.destination-container {
+grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+}
+
+@media (max-width: 600px) {
+.destination-container {
+grid-template-columns: 1fr;
+gap: 1.5rem;
+}
+
+.destination-image {
+    height: 220px;
+}
+
+}
+
+/* Respect Reduced Motion Preferences */
+
+@media (prefers-reduced-motion: reduce) {
+.destination-card,
+.destination-image img,
+.gallery-btn {
+transition: none;
+}
+
+.destination-card:hover,
+.gallery-btn:hover {
+    transform: none;
+}
+
+.destination-card:hover .destination-image img {
+    transform: none;
+}
+
+}/* =========================================
+MAHATRAIL - CINEMATIC HERO SECTION
+========================================= */
+
+.hero {
+position: relative;
+min-height: 720px;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 100px 8%;
+overflow: hidden;
+text-align: center;
+
+background:
+    linear-gradient(
+        90deg,
+        rgba(5, 20, 14, 0.92),
+        rgba(5, 20, 14, 0.65),
+        rgba(5, 20, 14, 0.45)
+    ),
+    linear-gradient(
+        0deg,
+        rgba(5, 20, 14, 0.55),
+        transparent
+    ),
+    url("images/raigad/raigad (1).jpg");
+
+background-size: cover;
+background-position: center 45%;
+background-repeat: no-repeat;
+
+}
+
+/* Golden Decorative Border */
+
+.hero::before {
+content: "";
+position: absolute;
+inset: 22px;
+border: 1px solid rgba(214, 168, 79, 0.35);
+pointer-events: none;
+}
+
+/* Hero Content */
+
+.hero-content {
+position: relative;
+z-index: 2;
+max-width: 900px;
+animation: heroEntrance 1.2s ease both;
+}
+
+/* Subtitle */
+
+.hero-content .subtitle {
+color: var(--gold);
+font-size: 0.85rem;
+font-weight: 700;
+letter-spacing: 5px;
+margin-bottom: 25px;
+text-transform: uppercase;
+}
+
+/* Main Heading */
+
+.hero-content h1 {
+color: #ffffff;
+font-family: 'Playfair Display', serif;
+font-size: clamp(3rem, 7vw, 5.8rem);
+line-height: 1.12;
+margin-bottom: 25px;
+text-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+.hero-content h1 span {
+color: var(--gold);
+}
+
+/* Description */
+
+.hero-description {
+max-width: 680px;
+margin: 0 auto 38px;
+color: rgba(255, 255, 255, 0.9);
+font-size: 1.1rem;
+line-height: 1.9;
+}
+
+/* Explore Button */
+
+.hero-btn {
+display: inline-block;
+padding: 16px 38px;
+background: var(--gold);
+color: var(--deep);
+text-decoration: none;
+font-weight: 700;
+font-size: 1rem;
+border: 1px solid var(--gold);
+border-radius: 5px;
+transition: all 0.35s ease;
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.hero-btn:hover {
+background: transparent;
+color: #ffffff;
+border-color: var(--gold);
+transform: translateY(-5px);
+}
+
+/* Entrance Animation */
+
+@keyframes heroEntrance {
+from {
+opacity: 0;
+transform: translateY(35px);
+}
+
+to {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+}
+
+/* Responsive Design */
+
+@media (max-width: 600px) {
+
+.hero {
+    min-height: 580px;
+    padding: 80px 7%;
+    background-position: center;
+}
+
+.hero::before {
+    inset: 12px;
+}
+
+.hero-content .subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+.hero-content h1 {
+    font-size: clamp(2.6rem, 11vw, 3.8rem);
+}
+
+.hero-description {
+    font-size: 0.95rem;
+}
+
+.hero-btn {
+    padding: 14px 28px;
+}
+
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+.hero-content {
+    animation: none;
+}
+
+.hero-btn {
+    transition: none;
+}
+
+}/* =================================
+   PREMIUM NAVIGATION BAR
+================================= */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11, 33, 24, 0.97);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* Navigation Layout */
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 7%;
+    gap: 2rem;
+}
+
+/* Logo */
+
+.logo {
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* Navigation Links */
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    list-style: none;
+}
+
+.nav-links a {
+    position: relative;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+/* Golden Underline */
+
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: var(--gold);
+}
+
+.nav-links a:hover::after {
+    width: 100%;
+}
+
+/* Explore Button */
+
+.nav-btn {
+    padding: 0.75rem 1.3rem;
+    background: var(--gold);
+    color: var(--deep);
+    border: 1px solid var(--gold);
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.nav-btn:hover {
+    background: transparent;
+    color: var(--gold);
+    transform: translateY(-2px);
+}
+
+/* Responsive Navigation */
+
+@media (max-width: 750px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding: 0;
+        width: 100%;
+    }
+
+    .nav-links a {
+        font-size: 0.85rem;
+    }
+
+    .nav-btn {
+        padding: 0.6rem 1rem;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-links a,
+    .nav-links a::after,
+    .nav-btn {
+        transition: none;
+    }
+}
+/* =================================
+   PREMIUM CATEGORIES SECTION
+================================= */
+
+.categories {
+    padding: 100px 7%;
+    background: #F8F7F2;
+    text-align: center;
+}
+
+.categories h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--forest);
+    margin-bottom: 15px;
+}
+
+.categories h2::after {
+    content: "";
+    display: block;
+    width: 65px;
+    height: 3px;
+    background: var(--gold);
+    margin: 18px auto 40px;
+}
+
+/* Category Grid */
+
+.category-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* Category Cards */
+
+.category-card {
+    position: relative;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 15px;
+
+    background: linear-gradient(145deg, #12372A, #0B2118);
+    color: #ffffff;
+
+    border: 1px solid rgba(214, 168, 79, 0.3);
+    border-radius: 14px;
+
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    overflow: hidden;
+
+    transition: all 0.35s ease;
+}
+
+/* Golden Decorative Circle */
+
+.category-card::before {
+    content: "";
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border: 1px solid rgba(214, 168, 79, 0.2);
+    border-radius: 50%;
+    transition: transform 0.5s ease;
+}
+
+/* Hover Effects */
+
+.category-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--gold);
+    box-shadow: 0 15px 30px rgba(11, 33, 24, 0.18);
+    color: var(--gold);
+}
+
+.category-card:hover::before {
+    transform: scale(1.5);
+}
+
+/* Responsive Design */
+
+@media (max-width: 800px) {
+    .category-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .categories {
+        padding: 70px 6%;
+    }
+
+    .category-container {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .category-card {
+        min-height: 140px;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .category-card,
+    .category-card::before {
+        transition: none;
+    }
+
+    .category-card:hover {
+        transform: none;
+    }
+}
+/* All Destinations Button */
+
+.all-destinations-btn {
+    display: block;
+    margin: 40px auto 0;
+    padding: 14px 30px;
+    background: var(--forest);
+    color: #ffffff;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.all-destinations-btn:hover {
+    background: var(--gold);
+    color: var(--deep);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(11, 33, 24, 0.15);
+}
+
+/* Active Category Highlight */
+
+.category-card.active {
+    background: var(--gold);
+    color: var(--deep);
+    border-color: var(--gold);
+    box-shadow: 0 10px 25px rgba(11, 33, 24, 0.18);
+    transform: translateY(-5px);
+}
+/* About Section */
+
+.about {
+padding: 80px 10%;
+background: #f8f5ed;
+text-align: center;
+}
+
+.about-content {
+max-width: 850px;
+margin: auto;
+}
+
+.about-tag {
+color: #b58b36;
+font-size: 13px;
+font-weight: bold;
+letter-spacing: 2px;
+}
+
+.about h2 {
+font-size: 36px;
+color: #173d32;
+margin: 18px 0;
+}
+
+.about h2 span {
+color: #b58b36;
+}
+
+.about p {
+color: #555;
+font-size: 16px;
+line-height: 1.8;
+margin-bottom: 15px;
+}
+
+.about-btn {
+display: inline-block;
+margin-top: 20px;
+padding: 13px 25px;
+background: #173d32;
+color: white;
+text-decoration: none;
+border-radius: 5px;
+transition: 0.3s;
+}
+
+.about-btn:hover {
+background: #b58b36;
+color: #173d32;
+}
+
+@media (max-width: 600px) {
+.about {
+padding: 60px 7%;
+}
+
+.about h2 {
+    font-size: 27px;
+}
+
+}
+/* Footer Section */
+
+.footer {
+background: #173d32;
+color: white;
+padding: 55px 10% 20px;
+}
+
+.footer-content {
+display: grid;
+grid-template-columns: 2fr 1fr 1.5fr;
+gap: 40px;
+padding-bottom: 35px;
+}
+
+.footer h2 {
+color: #d6ad55;
+font-size: 28px;
+margin-bottom: 12px;
+}
+
+.footer h3 {
+color: #d6ad55;
+margin-bottom: 15px;
+}
+
+.footer p {
+color: #ddd;
+line-height: 1.7;
+}
+
+.footer-links {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.footer-links a {
+color: #ddd;
+text-decoration: none;
+transition: 0.3s;
+}
+
+.footer-links a:hover {
+color: #d6ad55;
+padding-left: 5px;
+}
+
+.footer-bottom {
+border-top: 1px solid rgba(255,255,255,0.2);
+text-align: center;
+padding-top: 20px;
+}
+
+.footer-bottom p {
+font-size: 14px;
+}
+
+@media (max-width: 700px) {
+.footer-content {
+grid-template-columns: 1fr;
+gap: 25px;
+}
+}
+/* Destination Search */
+.search-box {
+    text-align: center;
+    margin: 25px auto 35px;
+}
+
+.search-box input {
+    width: 90%;
+    max-width: 500px;
+    padding: 14px 20px;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    font-size: 16px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #b58b36;
+    box-shadow: 0 0 6px rgba(181, 139, 54, 0.3);
+}
+/* No Search Results Message */
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 45px 20px;
+    background: #f8f5ed;
+    border-radius: 10px;
+}
+
+.no-results h3 {
+    color: #173d32;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.no-results p {
+    color: #666;
+    font-size: 15px;
+}
+/* Visitor Information Section */
+
+.visitor-section {
+    padding: 80px 10%;
+    background: #f8f5ed;
+    text-align: center;
+}
+
+.visitor-heading span {
+    color: #b58b36;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.visitor-heading h2 {
+    font-size: 36px;
+    color: #173d32;
+    margin: 15px 0;
+}
+
+.visitor-heading h2 span {
+    color: #b58b36;
+}
+
+.visitor-heading p {
+    color: #666;
+    margin-bottom: 40px;
+}
+
+.visitor-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.visitor-card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    transition: 0.3s;
+}
+
+.visitor-card:hover {
+    transform: translateY(-7px);
+}
+
+.visitor-icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.visitor-card h3 {
+    color: #173d32;
+    margin-bottom: 12px;
+}
+
+.visitor-card p {
+    color: #666;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+@media (max-width: 900px) {
+    .visitor-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .visitor-section {
+        padding: 60px 7%;
+    }
+
+    .visitor-container {
+        grid-template-columns: 1fr;
+    }
+
+    .visitor-heading h2 {
+        font-size: 28px;
+    }
+}
